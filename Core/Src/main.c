@@ -20,12 +20,14 @@
 #include "main.h"
 #include "dma.h"
 #include "spi.h"
+#include "tim.h"
 #include "usart.h"
 #include "gpio.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "ps2_spi_dma.h"
+#include <stdio.h>
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -48,6 +50,9 @@
 /* USER CODE BEGIN PV */
 PS2_Handle_t PS2_Struct;
 uint32_t PS2_Last_gettick;
+uint32_t PS2_Last_print_tick;
+bool PS2_Prev_connected;
+
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -93,20 +98,56 @@ int main(void)
   MX_DMA_Init();
   MX_USART1_UART_Init();
   MX_SPI2_Init();
+  MX_TIM6_Init();
   /* USER CODE BEGIN 2 */
-  PS2_Init(&PS2_Struct, &hspi2, ps2_CS_Pin_GPIO_Port, ps2_CS_Pin_Pin);
+  PS2_Init(
+      #if PS2_USE_TIM6_DMA
+     &htim6,
+    #endif
+    &PS2_Struct, &hspi2, ps2_CS_Pin_GPIO_Port, ps2_CS_Pin_Pin);
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-    if (HAL_GetTick() - PS2_Last_gettick >= 25)
+    uint32_t now = HAL_GetTick();
+    if ((uint32_t)(now - PS2_Last_gettick) >= 25U)
     {
-      PS2_Last_gettick = HAL_GetTick();
+      PS2_Last_gettick = now;
       PS2_Startpoll_DMA(&PS2_Struct);
     }
-    
+
+    if (PS2_Process(&PS2_Struct))
+    {
+      char uart_buf[128];
+      int len;
+
+      if (!PS2_Prev_connected)
+      {
+        len = snprintf(uart_buf, sizeof(uart_buf), "[PS2] Connected!\r\n");
+        if (len > 0)
+        {
+          HAL_UART_Transmit(&huart1, (uint8_t *)uart_buf, (uint16_t)len, 50U);
+        }
+      }
+
+
+
+
+
+    }
+    else if (PS2_Prev_connected && !PS2_Struct.state.connected)
+    {
+      char uart_buf[64];
+      int len = snprintf(uart_buf, sizeof(uart_buf), "[PS2] Disconnected! Outputs cleared.\r\n");
+      if (len > 0)
+      {
+        HAL_UART_Transmit(&huart1, (uint8_t *)uart_buf, (uint16_t)len, 50U);
+      }
+    }
+
+    PS2_Prev_connected = PS2_Struct.state.connected;
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */

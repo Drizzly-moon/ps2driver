@@ -29,10 +29,14 @@ ps2driver\main.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_flash_ramfun
 ps2driver\main.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_pwr.h
 ps2driver\main.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_pwr_ex.h
 ps2driver\main.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_spi.h
+ps2driver\main.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim.h
+ps2driver\main.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim_ex.h
 ps2driver\main.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h
 ps2driver\main.o: ../Core/Inc/dma.h
 ps2driver\main.o: ../Core/Inc/spi.h
+ps2driver\main.o: ../Core/Inc/tim.h
 ps2driver\main.o: ../Core/Inc/usart.h
 ps2driver\main.o: ../Core/Inc/gpio.h
 ps2driver\main.o: ../Core/Inc/ps2_spi_dma.h
 ps2driver\main.o: D:\app\keil5\ARM\CORE\ARM\AC5\Bin\..\include\stdbool.h
+ps2driver\main.o: D:\app\keil5\ARM\CORE\ARM\AC5\Bin\..\include\stdio.h

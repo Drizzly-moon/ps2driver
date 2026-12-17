@@ -5,28 +5,28 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-/* ----¶¨ÒåÅäÖÃĞ­Òé³£Á¿---- */
-
-#define PS2_FRAME_LENGTH 9 // Êı¾İ°ü³¤¶È
-#define PS2_DEATH_ZONE 8   // Ò¡¸ËËÀÇø·¶Î§
-#define PS2_TIMEOUT 200    // ³¬Ê±Ê±¼ä
+/* ----å®šä¹‰é…ç½®åè®®å¸¸é‡---- */
+#define PS2_USE_TIM6_DMA 1 //æ˜¯å¦å¯ç”¨TIM6å»¶æ—¶å¯¹é½ï¼Œtrue = 1
+#define PS2_FRAME_LENGTH 9 // æ•°æ®åŒ…é•¿åº¦
+#define PS2_DEATH_ZONE 2   // æ‘‡æ†æ­»åŒºèŒƒå›´
+#define PS2_TIMEOUT 200    // è¶…æ—¶æ—¶é—´
 #define PS2_HEADER_ACK 0xFFU
-/* ----Ö÷»ú·¢ËÍÃüÁî---- */
+/* ----ä¸»æœºå‘é€å‘½ä»¤---- */
 
-#define PS2_CMD_START 0x01U // ¿ªÊ¼ÃüÁî
-#define PS2_CMD_RQST 0x42U   // ÇëÇóÃüÁî
+#define PS2_CMD_START 0x01U // å¼€å§‹å‘½ä»¤
+#define PS2_CMD_RQST 0x42U   // è¯·æ±‚å‘½ä»¤
 
-/* ----ÊÖ±úID(byte1)---- */
+/* ----æ‰‹æŸ„ID(byte1)---- */
 
-#define PS2_ID_DIGITAL_GREEN 0x41U //±ê×¼Êı×ÖÊÖ±ú,ÁÁÂÌµÆ
-#define PS2_ID_ANALOG_RED 0x73U //Ä£ÄâÊÖ±ú£¬ÁÁºìµÆ
-#define PS2_ID_ANALOG_CONFIG 0xF3U //ÅäÖÃÄ£Ê½
-//#define PS2_NC_CMD 0x23U //ps2Ğ­Òé¶¨ÒåÖĞµÄÒ»ÖÖÊÖ±úÀàĞÍ£¬Ã»ÓĞÓÃ
+#define PS2_ID_DIGITAL_GREEN 0x41U //æ ‡å‡†æ•°å­—æ‰‹æŸ„,äº®ç»¿ç¯
+#define PS2_ID_ANALOG_RED 0x73U //æ¨¡æ‹Ÿæ‰‹æŸ„ï¼Œäº®çº¢ç¯
+#define PS2_ID_ANALOG_CONFIG 0xF3U //é…ç½®æ¨¡å¼
+//#define PS2_NC_CMD 0x23U //ps2åè®®å®šä¹‰ä¸­çš„ä¸€ç§æ‰‹æŸ„ç±»å‹ï¼Œæ²¡æœ‰ç”¨
 
-/* ----Êı¾İÆğÊ¼±êÊ¶(byte2)---- */
-#define PS2_DATA_READY_FLAG 0x5AU // Êı¾İÆğÊ¼±êÊ¶
-/* ----16Î»°´¼üÑÚÂë(byte3¡¤byte4)---- */
-#define PS2_BUTTON_SELECT       (1U << 0)  // °´¼ü1
+/* ----æ•°æ®èµ·å§‹æ ‡è¯†(byte2)---- */
+#define PS2_DATA_READY_FLAG 0x5AU // æ•°æ®èµ·å§‹æ ‡è¯†
+/* ----16ä½æŒ‰é”®æ©ç (byte3Â·byte4)---- */
+#define PS2_BUTTON_SELECT       (1U << 0)  // æŒ‰é”®1
 #define PS2_BUTTON_L3           (1U << 1)     
 #define PS2_BUTTON_R3           (1U << 2)
 #define PS2_BUTTON_START        (1U << 3)
@@ -45,70 +45,80 @@
 #define PS2_BUTTON_SQUARE       (1U << 15)
 typedef enum 
 {
-    PS2_MODE_DIGITAL = 1, // Êı×ÖÄ£Ê½
-    PS2_MODE_ANALOG = 2,  // Ä£ÄâÄ£Ê½
-    PS2_MODE_CONFIG = 3,   // ÅäÖÃÄ£Ê½ 
-    PS2_MODE_UNKNOWN = 0 // Î´ÖªÄ£Ê½
+    PS2_MODE_DIGITAL = 1, // æ•°å­—æ¨¡å¼
+    PS2_MODE_ANALOG = 2,  // æ¨¡æ‹Ÿæ¨¡å¼
+    PS2_MODE_CONFIG = 3,   // é…ç½®æ¨¡å¼ 
+    PS2_MODE_UNKNOWN = 0 // æœªçŸ¥æ¨¡å¼
 } PS2_Mode_t;
 
 
 
 typedef struct {
-    bool connected; // ÊÖ±úÁ¬½Ó×´Ì¬ true = ÒÑÁ¬½Ó
-    PS2_Mode_t mode; // ÊÖ±úÄ£Ê½
+    bool connected; // æ‰‹æŸ„è¿æ¥çŠ¶æ€ true = å·²è¿æ¥
+    PS2_Mode_t mode; // æ‰‹æŸ„æ¨¡å¼
 
-/* ----°´¼ü×´Ì¬£¨16bitÑÚÂë£©---- */    
+/* ----æŒ‰é”®çŠ¶æ€ï¼ˆ16bitæ©ç ï¼‰---- */    
 
-    uint16_t btn_state; // °´¼üµ±Ç°×´Ì¬
-    uint16_t btn_prev; // °´¼üÇ°Ò»Ö¡×´Ì¬
-    uint16_t btn_pressed; // °´¼ü°´ÏÂ×´Ì¬
-    uint16_t btn_released; // °´¼üËÉ¿ª×´Ì¬
+    uint16_t btn_state; // æŒ‰é”®å½“å‰çŠ¶æ€
+    uint16_t btn_prev; // æŒ‰é”®å‰ä¸€å¸§çŠ¶æ€
+    uint16_t btn_pressed; // æŒ‰é”®æŒ‰ä¸‹çŠ¶æ€
+    uint16_t btn_released; // æŒ‰é”®æ¾å¼€çŠ¶æ€
 
-/* ----Ò¡¸ËÔ­Ê¼Öµ£¨8bit£¬0~255£©---- */   
+/* ----æ‘‡æ†åŸå§‹å€¼ï¼ˆ8bitï¼Œ0~255ï¼‰---- */   
 
     uint8_t raw_rx;
     uint8_t raw_ry;
     uint8_t raw_lx;
     uint8_t raw_ly;
 
-/* ----Ò¡¸Ë¹éÒ»»¯½á¹û£¨8bit£¬+-127£©---- */   
+/* ----æ‘‡æ†å½’ä¸€åŒ–ç»“æœï¼ˆ8bitï¼Œ+-127ï¼‰---- */   
 
     int8_t rx;
     int8_t ry;
     int8_t lx;
     int8_t ly;
 
-    uint32_t last_valid_tick; // ÉÏ´Î½ÓÊÕµ½ÓĞĞ§Êı¾İµÄÊ±¼ä´Á
-    uint32_t rx_ok_cnt; // ½ÓÊÕ³É¹¦¼ÆÊı
-    uint32_t rx_err_cnt; // ½ÓÊÕ´íÎó¼ÆÊı
+    uint32_t last_valid_tick; // ä¸Šæ¬¡æ¥æ”¶åˆ°æœ‰æ•ˆæ•°æ®çš„æ—¶é—´æˆ³
+    uint32_t rx_ok_cnt; // æ¥æ”¶æˆåŠŸè®¡æ•°
+    uint32_t rx_err_cnt; // æ¥æ”¶é”™è¯¯è®¡æ•°
 } PS2_State_t;
 
 typedef struct {
-    SPI_HandleTypeDef *hspi; // SPI¾ä±ú,½¨Òéspi2/3 £¬ÍêÈ«²»½¨Òéspi1
+    SPI_HandleTypeDef *hspi; // SPIå¥æŸ„,å»ºè®®spi2/3 ï¼Œå®Œå…¨ä¸å»ºè®®spi1
 
-    uint8_t tx_buf[PS2_FRAME_LENGTH]; // ·¢ËÍ»º³åÇø
-    uint8_t rx_buf[PS2_FRAME_LENGTH]; // ½ÓÊÕ»º³åÇø
+    uint8_t tx_buf[PS2_FRAME_LENGTH]; // å‘é€ç¼“å†²åŒº
+    uint8_t rx_buf[PS2_FRAME_LENGTH]; // æ¥æ”¶ç¼“å†²åŒº
 
-    GPIO_TypeDef *cs_port; // CSÒı½Å¶Ë¿Ú
-    uint16_t cs_pin; // CSÒı½Å±àºÅ
+    GPIO_TypeDef *cs_port; // CSå¼•è„šç«¯å£
+    uint16_t cs_pin; // CSå¼•è„šç¼–å·
 
-    PS2_State_t state; // ÊÖ±ú×´Ì¬½á¹¹Ìå
+    PS2_State_t state; // æ‰‹æŸ„çŠ¶æ€ç»“æ„ä½“
     volatile bool dma_busy;
     volatile bool frame_ready;
+    #if PS2_USE_TIM6_DMA
+    TIM_HandleTypeDef *htim;
+    #endif 
 } PS2_Handle_t;
 
 
 
-void PS2_Init(  PS2_Handle_t *hps2_in, SPI_HandleTypeDef *hspi_in, GPIO_TypeDef *cs_port_in,  uint16_t cs_pin_in);
+void PS2_Init
+(  
+    #if PS2_USE_TIM6_DMA
+    TIM_HandleTypeDef *htim_in,
+    #endif
+    PS2_Handle_t *hps2_in, SPI_HandleTypeDef *hspi_in, GPIO_TypeDef *cs_port_in,  uint16_t cs_pin_in);
 
 HAL_StatusTypeDef PS2_Startpoll_DMA(PS2_Handle_t *hps2);
 
-bool PS2_Process(PS2_Handle_t *hps2);// ´¦Àí½ÓÊÕµ½µÄÊı¾İ°ü£¬·µ»Øtrue±íÊ¾ÓĞĞÂÊı¾İ°ü¿ÉÓÃ
+bool PS2_Process(PS2_Handle_t *hps2);// å¤„ç†æ¥æ”¶åˆ°çš„æ•°æ®åŒ…ï¼Œè¿”å›trueè¡¨ç¤ºæœ‰æ–°æ•°æ®åŒ…å¯ç”¨
 
-void PS2_DMA_RxCpltHandler(PS2_Handle_t *hps2);//spi dma½ÓÊÕÍê³É»Øµ÷º¯ÊıÖĞÊ¹ÓÃ
+void PS2_DMA_RxCpltHandler(PS2_Handle_t *hps2);//spi dmaæ¥æ”¶å®Œæˆå›è°ƒå‡½æ•°ä¸­ä½¿ç”¨
 
-void PS2_DMA_ErrorHandler(PS2_Handle_t *hps2);//spi HAL_SPI_ErrorCallback() ÖĞµ÷ÓÃ£¬Òì³£´¦Àí
-/* ----°´¼ü×´Ì¬²é¿´ÄÚÁªº¯Êı---- */    
+void PS2_DMA_ErrorHandler(PS2_Handle_t *hps2);//spi HAL_SPI_ErrorCallback() ä¸­è°ƒç”¨ï¼Œå¼‚å¸¸å¤„ç†
+
+
+/* ----æŒ‰é”®çŠ¶æ€æŸ¥çœ‹å†…è”å‡½æ•°---- */    
 static inline bool PS2_IsButtonDown(const PS2_Handle_t *hps2, uint16_t mask)
 {
     return (hps2->state.connected && ((hps2->state.btn_state & mask) != 0U));
@@ -119,4 +129,8 @@ static inline bool PS2_IsButtonPressed(const PS2_Handle_t *hps2, uint16_t mask)
     return (hps2->state.connected && ((hps2->state.btn_pressed & mask) != 0U));
 }
 
+static inline bool PS2_IsButtonReleased(const PS2_Handle_t *hps2, uint16_t mask)
+{
+    return (hps2->state.connected && ((hps2->state.btn_released & mask) != 0U));
+}
 #endif /* PS2_SPI_DMA_H */
