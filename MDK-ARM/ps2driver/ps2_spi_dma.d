@@ -1,5 +1,5 @@
-ps2driver\ps2_spi_dma.o: ..\Core\Src\ps2_spi_dma.c
-ps2driver\ps2_spi_dma.o: ../Core/Inc/ps2_spi_dma.h
+ps2driver\ps2_spi_dma.o: ..\PS2_DRIVER\CORE\ps2_spi_dma.c
+ps2driver\ps2_spi_dma.o: ..\PS2_DRIVER\INC\ps2_spi_dma.h
 ps2driver\ps2_spi_dma.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h
 ps2driver\ps2_spi_dma.o: ../Core/Inc/stm32f4xx_hal_conf.h
 ps2driver\ps2_spi_dma.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_rcc.h

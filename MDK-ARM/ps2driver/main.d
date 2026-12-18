@@ -37,6 +37,6 @@ ps2driver\main.o: ../Core/Inc/spi.h
 ps2driver\main.o: ../Core/Inc/tim.h
 ps2driver\main.o: ../Core/Inc/usart.h
 ps2driver\main.o: ../Core/Inc/gpio.h
-ps2driver\main.o: ../Core/Inc/ps2_spi_dma.h
+ps2driver\main.o: ..\PS2_DRIVER\INC\ps2_spi_dma.h
 ps2driver\main.o: D:\app\keil5\ARM\CORE\ARM\AC5\Bin\..\include\stdbool.h
 ps2driver\main.o: D:\app\keil5\ARM\CORE\ARM\AC5\Bin\..\include\stdio.h

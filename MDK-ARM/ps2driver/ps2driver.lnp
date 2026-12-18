@@ -1,6 +1,5 @@
 --cpu=Cortex-M4.fp.sp
 "ps2driver\startup_stm32f407xx.o"
-"ps2driver\ps2_spi_dma.o"
 "ps2driver\main.o"
 "ps2driver\gpio.o"
 "ps2driver\dma.o"
@@ -9,6 +8,7 @@
 "ps2driver\usart.o"
 "ps2driver\stm32f4xx_it.o"
 "ps2driver\stm32f4xx_hal_msp.o"
+"ps2driver\ps2_spi_dma.o"
 "ps2driver\stm32f4xx_hal_spi.o"
 "ps2driver\stm32f4xx_hal_rcc.o"
 "ps2driver\stm32f4xx_hal_rcc_ex.o"
